@@ -35,7 +35,6 @@ PROM_FEED = "https://techfil.com.ua/content/export/1ea2a9dbded31e6279a51939d1a50
 # (файл, тег залишку в цьому файлі)
 TARGETS = [
     ("price_rozetka_1.xml", "stock_quantity"),
-    ("price_prom_1.xml",    "quantity_in_stock"),
 ]
 
 MARKUP    = "1.205"   # +20,5 % на комісію Розетки (і та сама ціна на Промі)
