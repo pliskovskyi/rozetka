@@ -34,6 +34,26 @@ jobs:
           fi
           git config user.name  "techfil-price-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add price_rozetka_1.xml
-          git commit -m "Ціни та залишки з Хорошопа: $(date -u '+%Y-%m-%d %H:%M UTC')"
-          git push
+
+          # Поки працює workflow, у main може прийти чужий коміт (картинки блогу,
+          # тексти), і тоді GitHub відхиляє push. У такому разі беремо свіжий main,
+          # перераховуємо прайс уже на ньому і пробуємо ще раз.
+          # Force push не використовуємо: чужі коміти лишаються на місці.
+          for attempt in 1 2 3 4 5; do
+            git add price_rozetka_1.xml
+            if git diff --cached --quiet; then
+              echo "Змін немає — коміт не потрібен"
+              exit 0
+            fi
+            git commit -m "Ціни та залишки з Хорошопа: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "::notice::Push відхилено (спроба $attempt з 5) — оновлюю main і перераховую прайс"
+            sleep $((attempt * 3))
+            git fetch --depth=1 origin main
+            git reset --hard FETCH_HEAD
+            python update_price.py
+          done
+          echo "::error::Не вдалося відправити прайс у main за 5 спроб"
+          exit 1
